@@ -56,10 +56,9 @@ Si el asistente me dice que hay cosas nuevas en el remoto:
 
 Brew hace el pull por mí. Dos cosas importantes que hace solo:
 
-- Si tengo **cambios sin commitear**, se salta ese repo y no pisa nada (para no perder mi laburo).
-- Si hay **conflicto**, aborta y me avisa, en vez de dejarme un merge a medio hacer.
-
-Si me saltó un repo por cambios sin commitear, primero commiteo (Paso 3) y después vuelvo a hacer Pull.
+- Si tengo **cambios sin commitear**, los guarda un momento (stash, archivos nuevos incluidos), trae lo nuevo y me los devuelve tal cual.
+- Si mis cambios **chocan** con lo que llegó, no se pierde nada: quedan guardados en el stash y la mascota me dice qué archivos abrir. Elijo qué queda entre las marcas `<<<<<<<` y `>>>>>>>` y después borro la copia con `git stash drop`.
+- Si el pull mismo tiene **conflicto**, aborta y me avisa, en vez de dejarme un merge a medio hacer (y me devuelve mis cambios igual).
 
 ---
 
