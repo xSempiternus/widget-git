@@ -178,7 +178,8 @@
     } else if(m.type==='busy'){ setBusy(true);
     } else if(m.type==='done'){ setBusy(false); markDone(); if(!opHadError) mascot('happy');
     } else if(m.type==='background'){ applyBackground(m.uri, m.opacity);
-    } else if(m.type==='log'){ if(m.level==='err'){ opHadError=true; mascot('oops'); } line(m.text, m.level); }
+    } else if(m.type==='log'){ if(m.level==='err'){ opHadError=true; mascot('oops'); } line(m.text, m.level);
+    } else if(m.type==='mascot'){ if(m.state!=='happy') opHadError=true; mascot(m.state||'oops'); line(m.text, 'say'); }
   });
 
   // clic en la mascota = un mimo: reacciona feliz y suelta una frase (si no esta ocupada)

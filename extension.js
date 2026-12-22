@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { htmlEsc, veilFor, baseName, topDir, briefList, cap, isTest, isDoc, isStyle, isConfig, assistantHint, commitType, assembleDiff, splitDiffFiles, detectLang, pickChatModel, normalizeCommitMessage, groupRepos } = require('./lib/logic');
+const { pullWithStash, stashLabel, stashConflictMessage } = require('./lib/stashpull');
 
 const BREW_SCHEME = 'brew-git';   // esquema virtual para mostrar la version en HEAD dentro del diff
 const targets = new Set();   // webviews vivos (vista fijada + ventana flotante)
@@ -648,12 +649,14 @@ async function runMain(kind, projectName, repoNames) {
   post({ type: 'log', level: 'hdr', text: `== ${kind === 'check' ? 'CHECK' : 'PULL'} :: ${proj.name} ==` });
 
   let pending = 0, conflicts = 0;
+  const mascotSays = [];   // avisos de la mascota: se muestran al final para que no se pierdan
   for (const repo of repos) {
     if (opCancelled) break;
     const branch = (await git(repo.path, ['rev-parse', '--abbrev-ref', 'HEAD'])).out || '?';
     const tag = `${repo.name} (${branch})`;
     const dirty = await git(repo.path, ['status', '--porcelain']);
-    if (dirty.out) { post({ type: 'log', level: 'warn', text: `${tag}: cambios sin commitear -> sin acciones` }); continue; }
+    // Check solo compara; Pull guarda los cambios a medio hacer, trae lo nuevo y los devuelve.
+    if (dirty.out && kind === 'check') { post({ type: 'log', level: 'warn', text: `${tag}: cambios sin commitear -> sin acciones` }); continue; }
     const main = await defaultBranch(repo.path);
 
     if (kind === 'check') {
@@ -707,15 +710,31 @@ async function runMain(kind, projectName, repoNames) {
         if (su.code === 0) { hasUp = true; post({ type: 'log', level: 'dim', text: `${tag}: enlazada a origin/${branch}` }); }
       }
       const before = (await git(repo.path, ['rev-parse', 'HEAD'])).out;
+      const nDirty = dirty.out ? dirty.out.split('\n').filter(Boolean).length : 0;
+      if (nDirty) post({ type: 'log', level: 'dim', text: `${tag}: guardo tus ${nDirty} cambio(s) a medio hacer (stash)...` });
       post({ type: 'log', level: 'dim', text: `${tag}: pull de origin/${branch}...` });
-      const p = hasUp
-        ? await git(repo.path, ['pull', '--no-rebase'])
-        : await git(repo.path, ['pull', 'origin', branch, '--no-rebase']);
+      const label = stashLabel();
+      const res = await pullWithStash(git, repo.path, () => hasUp
+        ? git(repo.path, ['pull', '--no-rebase'])
+        : git(repo.path, ['pull', 'origin', branch, '--no-rebase']), label);
+      if (res.skipped) {
+        post({ type: 'log', level: 'warn', text: `${tag}: no pude guardar tus cambios a medio hacer -> lo salto sin tocar nada` });
+        (res.stashErr || '').split('\n').filter(Boolean).slice(0, 2).forEach(e => post({ type: 'log', level: 'dim', text: '   ' + e }));
+        continue;
+      }
+      const p = res.pull;
+      // los cambios guardados: de vuelta en su sitio, o a salvo en el stash con aviso de la mascota
+      const reportRestore = () => {
+        if (!res.stashed) return;
+        if (res.restored) { post({ type: 'log', level: 'ok', text: `${tag}: tus cambios a medio hacer volvieron a su sitio` }); return; }
+        post({ type: 'log', level: 'warn', text: `${tag}: tus cambios chocan con lo nuevo -> quedan a salvo en el stash` });
+        mascotSays.push(stashConflictMessage(repo.name, label, res.restore, p.code === 0));
+      };
       if (p.code !== 0) {
-        await git(repo.path, ['merge', '--abort']);
         conflicts++;
         post({ type: 'log', level: 'err', text: `${tag}: no se pudo integrar (conflicto o error)` });
         (p.err || p.out || '').split('\n').filter(Boolean).slice(0, 3).forEach(e => post({ type: 'log', level: 'dim', text: '   ' + e }));
+        reportRestore();
         continue;
       }
       const commits = (await git(repo.path, ['log', `${before}..HEAD`, '--oneline'])).out.split('\n').filter(Boolean);
@@ -724,6 +743,8 @@ async function runMain(kind, projectName, repoNames) {
         post({ type: 'log', level: 'ok', text: `${tag}: integrados ${commits.length} commit(s)` });
         commits.slice(0, 10).forEach(l => post({ type: 'log', level: 'dim', text: '   ' + l }));
       }
+      if (res.stashed && !res.restored) conflicts++;
+      reportRestore();
     }
   }
   if (opCancelled) cleanupLocks(repos);
@@ -731,6 +752,7 @@ async function runMain(kind, projectName, repoNames) {
     : kind === 'check'
     ? (pending > 0 ? `>> ${pending} commit(s) pendientes de pull` : '>> Todo al dia')
     : (conflicts > 0 ? `>> ${conflicts} repo(s) con conflicto` : '>> Pull completo') });
+  mascotSays.forEach(text => post({ type: 'mascot', state: 'oops', text }));
   post({ type: 'done' });
   await sendStatus(projectName);
 }

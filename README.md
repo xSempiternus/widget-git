@@ -20,7 +20,7 @@ Brew es una **alternativa simplificada al Source Control** de VSCode: enfocada e
 | Botón | Qué hace |
 |---|---|
 | **Check** ✓ | `git fetch --all --prune` y cuenta commits pendientes. No modifica nada. |
-| **Pull** ↓ | `git pull origin <rama> --no-rebase`. Omite repos con cambios sin commitear y aborta ante conflicto. |
+| **Pull** ↓ | `git pull origin <rama> --no-rebase`. Si tienes cambios sin commitear, los guarda (`git stash`, incluidos archivos nuevos), trae lo nuevo y los devuelve. Si chocan, no pierdes nada: quedan a salvo en el stash y la mascota te dice qué archivos revisar. Aborta el merge ante conflicto del pull. |
 | **Commit** ● | `git add -A` + commit con tu mensaje. Si git no tiene `user.name`/`user.email`, te ofrece configurarlos antes. |
 | **Push** ↑ | `git push` (crea el upstream si falta). Detecta problemas de credenciales o remoto adelantado. |
 | **✨ Sugerir** | Analiza el diff y **propone un mensaje de commit**. Usa el **modelo de IA del editor** (VSCode Language Model API — Copilot, Claude, etc.) si tienes uno instalado; si no, cae a un generador heurístico offline (tipo, scope y viñetas por archivo; respeta Conventional Commits si el repo ya los usa). |

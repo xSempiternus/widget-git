@@ -242,6 +242,7 @@ textarea.input { resize:none; min-height:38px; max-height:170px; line-height:1.4
 .screen div { white-space:pre-wrap; word-break:break-word; }
 .screen .greet b, .info b { color:var(--amber); }
 .ok{color:var(--green);} .warn{color:var(--amber);} .err{color:var(--terra);}
+.say{color:var(--amber);font-weight:600;border-left:2px solid var(--amber);padding-left:6px;margin-top:4px;}
 .dim{color:var(--mut);} .hdr{color:#e0a35c;font-weight:600;} .info{color:var(--txt2);}
 .mono { font-family:var(--mono); }
 

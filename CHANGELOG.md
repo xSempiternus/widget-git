@@ -4,6 +4,15 @@ Todos los cambios notables de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.8.0] - 2026-12-22
+
+### Añadido
+- **Pull con trabajo a medio hacer**: Pull ya no se salta los repos con cambios sin commitear.
+  Guarda los cambios (`git stash --include-untracked`), trae lo nuevo y los devuelve, con lo
+  que estaba en stage todavía en stage. Si al devolverlos algo choca, el stash no se borra
+  (nada se pierde) y la mascota avisa al final qué archivos revisar y cómo borrar la copia.
+  Si el pull falla, los cambios vuelven igual. Otros stashes del usuario no se tocan.
+
 ## [2.7.0] - 2026-10-21
 
 ### Añadido
