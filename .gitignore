@@ -13,3 +13,7 @@ media/*.zip
 Thumbs.db
 .DS_Store
 node_modules/
+
+# notas personales y configuracion local
+ApuntesdeFlujo.txt
+.claude/
