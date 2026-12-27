@@ -4,6 +4,20 @@ Todos los cambios notables de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.9.0] - 2026-12-27
+
+### Añadido
+- Paquete `.vsix` instalable, icono, capturas y avisos de licencias de terceros.
+- Sin `rootPath` ni carpeta `~/Documents/PROJECTS`, se escanean las carpetas abiertas en VS Code.
+
+### Cambiado
+- El fondo por defecto es una ilustración propia en SVG.
+- Los comandos aparecen como *Brew: ...* y el identificador del editor pasa a `xSempiternus`.
+
+### Corregido
+- La sugerencia de commit ya no recorta el nombre del primer archivo modificado ni lo trata como
+  preparado en stage.
+
 ## [2.8.0] - 2026-12-22
 
 ### Añadido
@@ -24,8 +38,8 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 ### Corregido
 - **Agrupación de proyectos**: las carpetas de categoría (`02_Clientes`, `03_Startups-Propios`)
   ya no juntan repos sin relación en un solo proyecto.
-- Un repo solo en su carpeta aparece con su nombre (`BermGuard`) y no con el de la carpeta
-  (`deliryum-ai`); al elegirlo se abre el repo, no la carpeta padre.
+- Un repo solo en su carpeta aparece con su nombre (`postres`) y no con el de la carpeta
+  (`estudio`); al elegirlo se abre el repo, no la carpeta padre.
 - Dos proyectos con el mismo nombre se desambiguan con la carpeta padre (`web (x)`), en vez
   de que uno tape al otro.
 - La selección automática por carpeta del workspace corre solo al arrancar; cambiar de pestaña
