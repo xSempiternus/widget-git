@@ -1,0 +1,17 @@
+# El .vsix solo lleva lo que la extension necesita para funcionar.
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!extension.js
+!lib/logic.js
+!lib/stashpull.js
+!media/arcade.svg
+!media/background.svg
+!media/icon.png
+!media/fonts.css
+!media/mascot.css
+!media/panel.css
+!media/panel.js

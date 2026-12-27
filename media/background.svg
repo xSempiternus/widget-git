@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" width="720" height="1280" preserveAspectRatio="xMidYMid slice">
+  <!-- Ilustracion propia de Brew (MIT): cafeteria con ventana bajo la lluvia. -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2415"/><stop offset="1" stop-color="#1a100a"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27405a"/><stop offset=".65" stop-color="#8a6a5c"/><stop offset="1" stop-color="#d9975a"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b56f34"/><stop offset="1" stop-color="#4a2a14"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".95"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    <pattern id="rain" width="46" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+      <path d="M8 6v26M31 48v20" stroke="#dbe8f2" stroke-width="2" stroke-linecap="round" opacity=".28"/>
+    </pattern>
+    <clipPath id="pane"><path d="M70 760V250a200 200 0 0 1 400 0v510z"/></clipPath>
+  </defs>
+  <rect width="720" height="1280" fill="url(#wall)"/>
+  <g clip-path="url(#pane)">
+    <rect x="70" y="40" width="400" height="720" fill="url(#sky)"/>
+    <g fill="#2a2230"><rect x="70" y="470" width="90" height="290"/><rect x="170" y="540" width="70" height="220"/><rect x="250" y="430" width="100" height="330"/><rect x="362" y="520" width="108" height="240"/></g>
+    <g fill="#ffcf73"><path d="M90 500h14v20H90zM122 548h14v20h-14zM188 570h14v18h-14zM270 462h16v22h-16zM312 520h16v22h-16zM386 548h16v20h-16zM424 612h16v20h-16zM270 604h16v22h-16z"/></g>
+    <rect x="70" y="40" width="400" height="720" fill="url(#rain)"/>
+  </g>
+  <g fill="none" stroke="#6b4123" stroke-width="18" stroke-linejoin="round">
+    <path d="M70 760V250a200 200 0 0 1 400 0v510z"/>
+    <path d="M270 50v710M70 300h400M70 540h400" stroke-width="10"/>
+  </g>
+  <rect x="42" y="760" width="456" height="30" rx="6" fill="#6b4123"/>
+  <g stroke="#140c07" stroke-width="4"><path d="M600 0v230"/></g>
+  <circle cx="600" cy="290" r="170" fill="url(#glow)" opacity=".55"/>
+  <path d="M550 285q4-62 50-62t50 62z" fill="#c8781f"/>
+  <ellipse cx="600" cy="287" rx="50" ry="8" fill="#ffe2a8"/>
+  <g fill="#7a4a27"><rect x="520" y="500" width="180" height="14" rx="4"/><rect x="520" y="630" width="180" height="14" rx="4"/></g>
+  <g><path fill="#a8532f" d="M532 434h22v66h-22z"/><path fill="#d9a35b" d="M558 448h18v52h-18z"/><path fill="#5d7256" d="M580 424h24v76h-24z"/><path fill="#c8b08a" d="M640 456h42v44h-42z"/>
+     <path fill="#c8b08a" d="M536 582h40v48h-40z"/><path fill="#a8532f" d="M600 558h20v72h-20z"/><path fill="#d9a35b" d="M624 570h22v60h-22z"/></g>
+  <path d="M0 1000h720v280H0z" fill="url(#wood)"/>
+  <path d="M0 1000h720v14H0z" fill="#d18a48"/>
+  <ellipse cx="240" cy="1105" rx="150" ry="30" fill="#241408" opacity=".45"/>
+  <ellipse cx="240" cy="1090" rx="135" ry="28" fill="#e9dcc3"/>
+  <path d="M158 970h164v52c0 45-36 70-82 70s-82-25-82-70z" fill="#f2e6cf"/>
+  <path d="M320 988c58-6 56 70-8 68" fill="none" stroke="#f2e6cf" stroke-width="18" stroke-linecap="round"/>
+  <ellipse cx="240" cy="970" rx="82" ry="17" fill="#f7efde"/>
+  <ellipse cx="240" cy="972" rx="68" ry="11" fill="#8a4f22"/>
+  <g fill="none" stroke="#f7efde" stroke-width="9" stroke-linecap="round" opacity=".45">
+    <path d="M208 935c-26-30 24-52 0-90s10-55 6-70"/><path d="M262 935c-22-28 26-50 4-84"/>
+  </g>
+  <g transform="rotate(-7 540 1120)"><path d="M420 1070q60-22 120 4 60-26 120-4v110q-60-20-120 4-60-24-120-4z" fill="#efe3c6"/>
+    <path d="M540 1074v110M440 1096q40-10 80 2M440 1118q40-10 80 2M440 1140q40-10 80 2M560 1098q40-12 80-2M560 1120q40-12 80-2M560 1142q40-12 80-2" fill="none" stroke="#8a7355" stroke-width="3"/></g>
+</svg>

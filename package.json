@@ -1,9 +1,15 @@
 {
   "name": "git-arcade",
   "displayName": "Brew",
-  "description": "Brew: panel de git tipo cafeteria (check/pull/commit/push, rama, estado) para cualquier proyecto detectado.",
-  "version": "2.8.0",
-  "publisher": "nikolas",
+  "description": "Panel de git para varios repos: check, pull, commit, push y ramas en un solo lugar.",
+  "version": "2.9.0",
+  "publisher": "xSempiternus",
+  "author": { "name": "Nikolas", "url": "https://github.com/xSempiternus" },
+  "icon": "media/icon.png",
+  "galleryBanner": { "color": "#20160d", "theme": "dark" },
+  "keywords": ["git", "github", "commit", "multi-repo", "source control"],
+  "homepage": "https://github.com/xSempiternus/widget-git#readme",
+  "bugs": { "url": "https://github.com/xSempiternus/widget-git/issues" },
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/xSempiternus/widget-git.git" },
   "engines": {
@@ -42,32 +48,32 @@
     "commands": [
       {
         "command": "gitArcade.open",
-        "title": "GIT ARCADE: Abrir widget"
+        "title": "Brew: Abrir widget"
       },
       {
         "command": "gitArcade.rescan",
-        "title": "GIT ARCADE: Re-escanear proyectos"
+        "title": "Brew: Re-escanear proyectos"
       },
       {
         "command": "gitArcade.popout",
-        "title": "GIT ARCADE: Abrir en ventana flotante"
+        "title": "Brew: Abrir en ventana flotante"
       },
       {
         "command": "gitArcade.setBackground",
-        "title": "GIT ARCADE: Cambiar fondo del panel"
+        "title": "Brew: Cambiar fondo del panel"
       },
       {
         "command": "gitArcade.clearBackground",
-        "title": "GIT ARCADE: Restaurar fondo por defecto"
+        "title": "Brew: Restaurar fondo por defecto"
       }
     ],
     "configuration": {
-      "title": "GIT ARCADE",
+      "title": "Brew",
       "properties": {
         "gitArcade.rootPath": {
           "type": "string",
           "default": "",
-          "description": "Carpeta raiz principal donde escanear proyectos y repositorios git. Vacio = <tu-usuario>/Documents/PROJECTS."
+          "description": "Carpeta raiz principal donde escanear proyectos y repositorios git. Vacio = <tu-usuario>/Documents/PROJECTS; si no existe, las carpetas abiertas en VS Code."
         },
         "gitArcade.extraPaths": {
           "type": "array",
