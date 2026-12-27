@@ -55,7 +55,7 @@ function activate(context) {
     vscode.commands.registerCommand('gitArcade.clearBackground', clearBackgroundFlow),
     vscode.commands.registerCommand('gitArcade.rescan', () => {
       invalidateCache(); refreshProjectsAsync();
-      vscode.window.showInformationMessage('GIT ARCADE: proyectos re-escaneados.');
+      vscode.window.showInformationMessage('Brew: proyectos re-escaneados.');
     })
   );
 
@@ -90,7 +90,7 @@ function deactivate() {}
 // Abre una copia como pestaÃ±a y la manda a una ventana flotante nueva.
 function openPopout() {
   const panel = vscode.window.createWebviewPanel(
-    'gitArcadePop', 'Git Arcade', vscode.ViewColumn.Active,
+    'gitArcadePop', 'Brew', vscode.ViewColumn.Active,
     { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [vscode.Uri.file(path.join(__dirname, 'media'))] }
   );
   const wv = panel.webview;
@@ -163,7 +163,7 @@ function bgOpacity() {
 function currentBgUri() {
   const custom = cfg('backgroundImage', '');
   if (custom) { const u = imageDataUri(custom); if (u) return u; }
-  return imageDataUri(path.join(__dirname, 'media', 'background.jpg'));
+  return imageDataUri(path.join(__dirname, 'media', 'background.svg'));
 }
 // empuja el fondo vigente a todos los webviews vivos (en caliente, sin recargar).
 function sendBackground() { post({ type: 'background', uri: currentBgUri(), opacity: bgOpacity() }); }
@@ -261,9 +261,14 @@ function cfg(key, def) {
 // raices a escanear + profundidad (segun config).
 function scanRoots() {
   const maxDepth = cfg('scanDepth', 4);
-  const rootPath = cfg('rootPath', path.join(os.homedir(), 'Documents', 'PROJECTS'));
+  // sin rootPath y sin la carpeta por defecto (equipo nuevo): escanea las carpetas abiertas en VS Code
+  let rootPaths = [cfg('rootPath', '')];
+  if (!rootPaths[0]) {
+    const def = path.join(os.homedir(), 'Documents', 'PROJECTS');
+    rootPaths = fs.existsSync(def) ? [def] : (vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath);
+  }
   const extra = cfg('extraPaths', []) || [];
-  const roots = [rootPath, ...extra].filter(Boolean);
+  const roots = [...rootPaths, ...extra].filter(Boolean);
   return { roots, rootsLower: roots.map(r => String(r).toLowerCase()), maxDepth };
 }
 
@@ -339,7 +344,7 @@ function git(cwd, args) {
     child.stdout.on('data', d => out += d.toString());
     child.stderr.on('data', d => err += d.toString());
     child.on('error', e => { if (activeChild === child) activeChild = null; resolve({ code: -1, out: '', err: e.message }); });
-    child.on('close', code => { if (activeChild === child) activeChild = null; resolve({ code, out: out.trim(), err: err.trim() }); });
+    child.on('close', code => { if (activeChild === child) activeChild = null; resolve({ code, out: out.trimEnd(), err: err.trim() }); });
   });
 }
 
