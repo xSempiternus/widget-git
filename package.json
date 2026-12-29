@@ -2,7 +2,7 @@
   "name": "git-arcade",
   "displayName": "Brew",
   "description": "Panel de git para varios repos: check, pull, commit, push y ramas en un solo lugar.",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "publisher": "xSempiternus",
   "author": { "name": "Nikolas", "url": "https://github.com/xSempiternus" },
   "icon": "media/icon.png",
@@ -102,6 +102,11 @@
           "minimum": 0,
           "maximum": 1,
           "description": "Intensidad de la imagen de fondo (0 = oculta, 1 = plena). Ajustable tambien desde el icono de imagen del panel. Por defecto muy sutil para no restar legibilidad."
+        },
+        "gitArcade.showActivity": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mostrar la seccion «Tu actividad»: mapa de tus commits de las ultimas 12 semanas en todos los repos escaneados, racha y dias con commits sin subir."
         },
         "gitArcade.aiCommit": {
           "type": "boolean",

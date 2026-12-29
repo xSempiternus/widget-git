@@ -41,6 +41,10 @@ Si antes copiaste la extensión a mano en `~/.vscode/extensions/git-arcade`, bor
 | **+** | Crea una rama nueva en los repos del proyecto. |
 | **Ir a main** | Vuelve a la rama principal. |
 
+### Tu actividad
+
+Debajo de los botones, un mapa de las últimas 12 semanas con tus commits en todos los repos que Brew escanea (autor = el `user.email` de cada repo; cada commit cuenta una vez). Muestra tu racha de días seguidos, los commits de hoy y el total. Los días con commits que todavía no están en ningún remoto salen con borde naranjo: GitHub no los cuenta en tu gráfico hasta que hagas Push. Se actualiza al abrir el panel, tras Commit y Push, y con el botón de actualizar.
+
 Además: diff de cada archivo con un clic, casillas para elegir repos en proyectos con varios, actualización en vivo del estado, ventana flotante y fondo personalizable.
 
 Hay un recorrido paso a paso en [docs/TUTORIAL.md](docs/TUTORIAL.md).
@@ -57,6 +61,7 @@ Brew busca repos en `gitArcade.rootPath`. Si está vacío usa `~/Documents/PROJE
 | `gitArcade.extraPaths` | `[]` | Carpetas adicionales. |
 | `gitArcade.scanDepth` | `4` | Profundidad máxima de búsqueda. |
 | `gitArcade.mainBranch` | `""` | Rama principal; vacío la detecta. |
+| `gitArcade.showActivity` | `true` | Mostrar la sección «Tu actividad». |
 | `gitArcade.aiCommit` | `true` | Usar el modelo de IA del editor para sugerir mensajes. |
 | `gitArcade.commitLanguage` | `auto` | `auto`, `es` o `en`. |
 | `gitArcade.conventionalCommits` | `auto` | `auto`, `always` o `never`. |

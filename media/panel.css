@@ -251,3 +251,23 @@ textarea.input { resize:none; min-height:38px; max-height:170px; line-height:1.4
   letter-spacing:var(--track); text-transform:uppercase; padding:9px 10px; cursor:pointer; }
 .cancelbtn:hover { background:rgba(207,107,66,.26); box-shadow:0 0 12px -4px rgba(207,107,66,.7); }
 .cancelbtn.show { display:block; }
+
+/* --- tu actividad: mapa de 12 semanas --- */
+.actividad { display:flex; flex-direction:column; gap:8px; }
+.act-mapa { display:flex; flex-direction:column; gap:3px; align-self:flex-start; max-width:100%; overflow-x:auto; }
+.act-meses, .act-cuerpo { display:grid; grid-template-columns:14px repeat(12, 12px); gap:3px; }
+.act-meses span { font-family:var(--mono); font-size:9px; color:var(--mut); white-space:nowrap; overflow:visible; height:11px; line-height:11px; }
+.act-dias, .act-col { display:grid; grid-template-rows:repeat(7, 12px); gap:3px; }
+.act-dias span { font-family:var(--mono); font-size:9px; line-height:12px; color:var(--mut); }
+.act-col i { width:12px; height:12px; border-radius:3px; background:rgba(240,226,204,.07); box-shadow:inset 0 0 0 1px rgba(240,226,204,.04); }
+.act-col i.lv1 { background:rgba(166,207,143,.30); }
+.act-col i.lv2 { background:rgba(166,207,143,.52); }
+.act-col i.lv3 { background:rgba(166,207,143,.76); }
+.act-col i.lv4 { background:var(--green); box-shadow:0 0 6px -1px rgba(166,207,143,.7); }
+.act-col i.hoy { box-shadow:inset 0 0 0 1px var(--txt2); }
+.act-col i.pend { box-shadow:inset 0 0 0 1.5px var(--amber), 0 0 6px -1px rgba(224,145,47,.8); }
+.act-col i.fut { background:transparent; box-shadow:inset 0 0 0 1px rgba(240,226,204,.05); }
+.act-resumen { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--txt2); }
+.act-resumen .act-racha { color:var(--txt); font-weight:600; }
+.act-nota { flex-basis:100%; font-size:11.5px; color:var(--mut); }
+.act-nota.pend { color:var(--amber); }

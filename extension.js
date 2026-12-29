@@ -5,6 +5,7 @@ const path = require('path');
 const os = require('os');
 const { htmlEsc, veilFor, baseName, topDir, briefList, cap, isTest, isDoc, isStyle, isConfig, assistantHint, commitType, assembleDiff, splitDiffFiles, detectLang, pickChatModel, normalizeCommitMessage, groupRepos } = require('./lib/logic');
 const { pullWithStash, stashLabel, stashConflictMessage } = require('./lib/stashpull');
+const { parseLog, agregarActividad, desdeMapa, hoyLocal } = require('./lib/actividad');
 
 const BREW_SCHEME = 'brew-git';   // esquema virtual para mostrar la version en HEAD dentro del diff
 const targets = new Set();   // webviews vivos (vista fijada + ventana flotante)
@@ -63,6 +64,7 @@ function activate(context) {
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration(e => {
       if (e.affectsConfiguration('gitArcade.backgroundImage') || e.affectsConfiguration('gitArcade.backgroundOpacity')) sendBackground();
+      if (e.affectsConfiguration('gitArcade.showActivity')) sendActivity(true);
     })
   );
 
@@ -110,8 +112,9 @@ async function onMessage(msg) {
     if (['check', 'pull', 'commit', 'push', 'switch', 'newbranch', 'suggest'].includes(msg.cmd)) opCancelled = false;
     if (msg.cmd === 'switch' || msg.cmd === 'newbranch') suppressWatchUntil = Date.now() + 2500;
     switch (msg.cmd) {
-      case 'ready': sendProjects(); autoSelect(true); sendBackground(); break;
-      case 'rescan': invalidateCache(); refreshProjectsAsync().then(() => autoSelect(true)); break;
+      case 'ready': sendProjects(); autoSelect(true); sendBackground(); sendActivity(false); break;
+      case 'rescan': invalidateCache(); refreshProjectsAsync().then(() => { autoSelect(true); sendActivity(true); }); break;
+      case 'actividad': await sendActivity(true); break;
       case 'setbg': await setBackgroundFlow(); break;
       case 'bgImage': await pickBackgroundImage(); break;
       case 'bgReset': await clearBackgroundFlow(); break;
@@ -120,9 +123,9 @@ async function onMessage(msg) {
       case 'select': await selectProject(msg.project); break;
       case 'check': await runMain('check', msg.project, msg.repos); break;
       case 'pull': await runMain('pull', msg.project, msg.repos); break;
-      case 'commit': await commitAction(msg.project, msg.message, msg.repos); break;
+      case 'commit': await commitAction(msg.project, msg.message, msg.repos); sendActivity(true); break;
       case 'suggest': await suggestMessage(msg.project, msg.repos, { current: msg.current }); break;
-      case 'push': await pushAction(msg.project, msg.repos); break;
+      case 'push': await pushAction(msg.project, msg.repos); sendActivity(true); break;
       case 'switch': await switchBranch(msg.project, msg.branch); break;
       case 'newbranch': await newBranch(msg.project); break;
       case 'opendiff': await openDiff(msg.project, msg.repo, msg.path, msg.code); break;
@@ -642,6 +645,60 @@ async function sendStatus(projectName) {
 }
 
 // (htmlEsc y assistantHint viven ahora en lib/logic.js para poder testearlos)
+
+// ---------------------------------------------------------------------------
+//  ACTIVIDAD: mapa de tus commits en todos los repos escaneados
+// ---------------------------------------------------------------------------
+const ACTIVITY_WEEKS = 12;
+const ACTIVITY_TTL = 60000;
+let activityCache = null;   // { at, data }
+let activityRunning = null;
+
+// git sin tocar activeChild: leer el historial no debe interferir con Cancelar.
+function gitQuiet(cwd, args) {
+  return new Promise((resolve) => {
+    cp.execFile('git', args, { cwd, windowsHide: true, maxBuffer: 8 * 1024 * 1024 }, (err, out) => resolve({ code: err ? 1 : 0, out: String(out || '') }));
+  });
+}
+
+// Commits del autor del repo (user.email) desde `desde`, y cuales no estan en ningun remoto.
+async function activityOfRepo(repoPath, desde) {
+  const email = (await gitQuiet(repoPath, ['config', 'user.email'])).out.trim();
+  if (!email) return { commits: [], sinSubir: [] };
+  // --fixed-strings: el correo noreply de GitHub trae un «+», que como regex no calzaria.
+  const filtro = [`--author=<${email}>`, '--fixed-strings', '--regexp-ignore-case', `--since=${desde} 00:00`];
+  // --branches --remotes --tags (no --all): asi no cuentan los stash ni otras refs internas
+  const log = await gitQuiet(repoPath, ['log', '--branches', '--remotes', '--tags', ...filtro, '--format=%H %ad', '--date=format-local:%Y-%m-%d']);
+  const local = await gitQuiet(repoPath, ['log', '--branches', '--not', '--remotes', ...filtro, '--format=%H']);
+  return { commits: parseLog(log.out), sinSubir: local.out.split('\n').map(x => x.trim()).filter(Boolean) };
+}
+
+async function computeActivity() {
+  const repos = [];
+  for (const p of getProjects()) for (const r of p.repos) repos.push(r.path);
+  const hoy = hoyLocal();
+  const desde = desdeMapa(hoy, ACTIVITY_WEEKS);
+  const commits = [], sinSubir = [];
+  // de a 6 repos a la vez para no saturar el equipo con muchos proyectos
+  for (let i = 0; i < repos.length; i += 6) {
+    const lote = await Promise.all(repos.slice(i, i + 6).map(r => activityOfRepo(r, desde)));
+    for (const x of lote) { commits.push(...x.commits); sinSubir.push(...x.sinSubir); }
+  }
+  return { ...agregarActividad(commits, sinSubir, hoy, ACTIVITY_WEEKS), repos: repos.length };
+}
+
+async function sendActivity(force) {
+  if (!cfg('showActivity', true)) { post({ type: 'actividad', oculta: true }); return; }
+  if (!force && activityCache && Date.now() - activityCache.at < ACTIVITY_TTL) { post({ type: 'actividad', data: activityCache.data }); return; }
+  if (!activityRunning) activityRunning = computeActivity().finally(() => { activityRunning = null; });
+  try {
+    const data = await activityRunning;
+    activityCache = { at: Date.now(), data };
+    post({ type: 'actividad', data });
+  } catch (e) {
+    post({ type: 'actividad', error: 'No pude leer el historial: ' + (e && e.message ? e.message : String(e)) });
+  }
+}
 
 // ---------------------------------------------------------------------------
 //  CHECK / PULL main
@@ -1194,7 +1251,7 @@ function getHtml(webview) {
         <div class="wordmark">Brew</div>
       </div>
       <div class="hactions">
-        <button class="expand" id="refresh" title="Actualizar estado">
+        <button class="expand" id="refresh" title="Actualizar estado y actividad">
           <svg viewBox="0 0 20 20"><path d="M3 10a7 7 0 0 1 12-5l2 2M17 10a7 7 0 0 1-12 5l-2-2M15 3v4h-4M5 17v-4h4"/></svg>
         </button>
         <button class="expand" id="rescan" title="Re-escanear proyectos">
@@ -1256,6 +1313,12 @@ function getHtml(webview) {
     </div>
 
     <button class="cancelbtn" id="cancel">&#9209; Cancelar operaci&oacute;n</button>
+
+    <div class="actividad" id="actividad" style="display:none;">
+      <div class="divider act-head"><span>Tu actividad</span></div>
+      <div class="act-mapa" id="actmapa" role="img" aria-label="Commits de las ultimas 12 semanas"></div>
+      <div class="act-resumen" id="actresumen"></div>
+    </div>
 
     <div class="bubble">
       <div class="bot mimg-full" id="bot"></div>
