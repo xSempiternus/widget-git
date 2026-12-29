@@ -4,7 +4,7 @@
 
 **Un panel de git tipo cafetería para VS Code.** Check, pull, commit, push y cambio de rama en uno o varios repos a la vez, sin salir de la barra lateral. Incluye un asistente que dice qué conviene hacer según el estado real.
 
-> **English summary.** Brew is a small VS Code sidebar to check, pull, commit, push and switch branches across several git repos at once, with a plain-language assistant and commit message suggestions. The interface is in Spanish. Install: download the `.vsix` from [Releases](https://github.com/xSempiternus/widget-git/releases) and run `code --install-extension git-arcade-2.9.0.vsix`. MIT licensed.
+> **English summary.** Brew is a small VS Code sidebar to check, pull, commit, push and switch branches across several git repos at once, with a plain-language assistant and commit message suggestions. The interface is in Spanish. Install: download the `.vsix` from [Releases](https://github.com/xSempiternus/widget-git/releases) and run `code --install-extension git-arcade-2.10.0.vsix`. MIT licensed.
 
 ![Demostración: sugerir mensaje, commit y push](docs/demo.gif)
 
@@ -14,11 +14,11 @@
 
 Requisitos: VS Code 1.75 o superior y [git](https://git-scm.com/) disponible en el `PATH`.
 
-1. Descarga `git-arcade-2.9.0.vsix` desde [Releases](https://github.com/xSempiternus/widget-git/releases).
+1. Descarga `git-arcade-2.10.0.vsix` desde [Releases](https://github.com/xSempiternus/widget-git/releases).
 2. En la carpeta de la descarga, ejecuta:
 
    ```
-   code --install-extension git-arcade-2.9.0.vsix
+   code --install-extension git-arcade-2.10.0.vsix
    ```
 
    Después recarga la ventana (`Ctrl+Shift+P` → *Developer: Reload Window*).
