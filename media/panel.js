@@ -141,7 +141,7 @@
   $('cancel').addEventListener('click', ()=>{ line('Cancelando…','warn'); vscode.postMessage({cmd:'cancel'}); });
   function spin(el){ if(!el)return; el.classList.remove('spin'); void el.offsetWidth; el.classList.add('spin'); }
   $('rescan').addEventListener('click', ()=>{ spin($('rescan')); vscode.postMessage({cmd:'rescan'}); });
-  $('refresh').addEventListener('click', ()=>{ spin($('refresh')); requestStatus(); });
+  $('refresh').addEventListener('click', ()=>{ spin($('refresh')); requestStatus(); vscode.postMessage({cmd:'actividad'}); });
   $('popout').addEventListener('click', ()=>vscode.postMessage({cmd:'popout'}));
 
   // --- fondo del panel (imagen + intensidad) ---
@@ -162,6 +162,38 @@
   $('bgpick').addEventListener('click', ()=>vscode.postMessage({cmd:'bgImage'}));
   $('bgreset').addEventListener('click', ()=>vscode.postMessage({cmd:'bgReset'}));
 
+  // --- tu actividad: mapa de 12 semanas, racha y commits sin subir ---
+  const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  function plural(n, s, p){ return n+' '+(n===1?s:(p||s+'s')); }
+  function renderActividad(m){
+    const box=$('actividad'), mapa=$('actmapa'), res=$('actresumen');
+    if(m.oculta){ box.style.display='none'; return; }
+    box.style.display='';
+    if(m.error){ mapa.innerHTML=''; res.textContent=m.error; return; }
+    const a=m.data;
+    if(!a.repos){ mapa.innerHTML=''; res.textContent='Sin repos escaneados todavía.'; return; }
+    // meses arriba: se rotula la primera semana de cada mes
+    let meses='<div class="act-meses"><span></span>', prev=-1;
+    a.columnas.forEach(col=>{ const mes=parseInt(col[0].fecha.slice(5,7),10)-1; meses+='<span>'+(mes!==prev?MESES[mes]:'')+'</span>'; prev=mes; });
+    meses+='</div>';
+    let grid='<div class="act-cuerpo"><div class="act-dias"><span>L</span><span></span><span>M</span><span></span><span>V</span><span></span><span>D</span></div>';
+    a.columnas.forEach(col=>{
+      grid+='<div class="act-col">';
+      col.forEach(d=>{
+        const t = d.futuro ? '' : d.etiqueta+': '+(d.n ? plural(d.n,'commit') : 'sin commits')+(d.sinSubir ? ' ('+d.sinSubir+' sin subir)' : '');
+        grid+='<i class="lv'+d.nivel+(d.sinSubir?' pend':'')+(d.hoy?' hoy':'')+(d.futuro?' fut':'')+'"'+(t?' title="'+esc(t)+'"':'')+'></i>';
+      });
+      grid+='</div>';
+    });
+    grid+='</div>';
+    mapa.innerHTML=meses+grid;
+    let txt='<span class="act-racha">'+(a.racha ? '&#128293; Racha de '+plural(a.racha,'día') : 'Sin racha')+'</span>'
+      +'<span>hoy '+plural(a.hoy,'commit')+'</span><span>'+a.total+' en '+a.semanas+' semanas</span>';
+    if(a.rachaPendienteHoy) txt+='<div class="act-nota">Commitea hoy para que la racha siga.</div>';
+    if(a.commitsSinSubir) txt+='<div class="act-nota pend">&#8593; '+plural(a.commitsSinSubir,'commit')+' sin subir ('+plural(a.diasSinSubir,'día')+' con borde naranjo): GitHub aún no los cuenta. Haz Push.</div>';
+    res.innerHTML=txt;
+  }
+
   window.addEventListener('message', ev=>{
     const m = ev.data;
     if(m.type==='projects'){
@@ -178,6 +210,7 @@
     } else if(m.type==='busy'){ setBusy(true);
     } else if(m.type==='done'){ setBusy(false); markDone(); if(!opHadError) mascot('happy');
     } else if(m.type==='background'){ applyBackground(m.uri, m.opacity);
+    } else if(m.type==='actividad'){ renderActividad(m);
     } else if(m.type==='log'){ if(m.level==='err'){ opHadError=true; mascot('oops'); } line(m.text, m.level);
     } else if(m.type==='mascot'){ if(m.state!=='happy') opHadError=true; mascot(m.state||'oops'); line(m.text, 'say'); }
   });
