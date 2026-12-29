@@ -4,6 +4,14 @@ Todos los cambios notables de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.10.0] - 2026-12-29
+
+### Añadido
+- **Tu actividad**: mapa de las últimas 12 semanas con tus commits en todos los repos escaneados,
+  racha de días seguidos, commits de hoy y total. Los días con commits que no están en ningún
+  remoto salen con borde naranjo y un aviso para hacer Push, porque GitHub todavía no los cuenta.
+  Se puede ocultar con `gitArcade.showActivity`.
+
 ## [2.9.0] - 2026-12-27
 
 ### Añadido
