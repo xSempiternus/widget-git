@@ -4,6 +4,20 @@ Todos los cambios notables de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [2.11.0] - 2026-12-30
+
+### Añadido
+- **Aviso de conflicto antes del pull**: tras el fetch, Brew simula la mezcla con
+  `git merge-tree` sin tocar tus archivos, el stage ni el stash, contando lo que tienes sin
+  commitear. Check dice si lo nuevo entra limpio o en qué archivos chocaría, y la mascota lo
+  repite al final. Pull pregunta antes de traerlo: «Pull igual» o «Saltar este repo».
+  También avisa si llega un archivo con el mismo nombre que uno nuevo tuyo. Requiere git 2.38
+  o superior; con uno más antiguo lo dice y sigue como antes.
+
+### Cambiado
+- Check ya no se salta los repos con cambios sin commitear: el fetch no los toca y es justo
+  ahí donde importa saber si lo nuevo va a chocar.
+
 ## [2.10.0] - 2026-12-29
 
 ### Añadido

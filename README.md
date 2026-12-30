@@ -33,13 +33,17 @@ Si antes copiaste la extensión a mano en `~/.vscode/extensions/git-arcade`, bor
 
 | Botón | Qué hace |
 |---|---|
-| **Check** | `git fetch --all --prune` y cuenta los commits pendientes. No modifica tus archivos. |
-| **Pull** | Trae tu rama actual. Si hay cambios sin commitear, los guarda con `git stash`, hace el pull y los devuelve; si chocan, quedan a salvo en el stash. |
+| **Check** | `git fetch --all --prune`, cuenta los commits pendientes y simula el pull para decirte si chocaría con tu trabajo. No modifica tus archivos. |
+| **Pull** | Trae tu rama actual. Si la simulación ve choque, te pregunta antes. Si hay cambios sin commitear, los guarda con `git stash`, hace el pull y los devuelve; si chocan, quedan a salvo en el stash. |
 | **Commit** | Commitea lo que esté en stage; si no hay nada, hace `git add -A` antes. |
 | **Push** | `git push`; crea el upstream si falta. |
 | **Sugerir** (✨) | Propone un mensaje a partir del diff, con el modelo de IA del editor si tienes uno, o con un generador local. |
 | **+** | Crea una rama nueva en los repos del proyecto. |
 | **Ir a main** | Vuelve a la rama principal. |
+
+### Aviso antes del pull
+
+Después del fetch, Brew simula la mezcla con `git merge-tree` (git 2.38 o superior) contra lo que Pull traería, contando tus cambios sin commitear, sin tocar tus archivos, el stage ni el stash. Check te dice si entra limpio o en qué archivos chocaría, y Pull te pregunta antes de traerlo: **Pull igual** o **Saltar este repo**. También avisa si llega un archivo con el mismo nombre que uno nuevo tuyo.
 
 ### Tu actividad
 
@@ -76,6 +80,7 @@ Brew ejecuta `git` en tu equipo y no tiene telemetría. La única excepción al 
 
 - La interfaz está solo en español.
 - No resuelve conflictos ni reemplaza el control de código fuente de VS Code: no hay historial, rebase ni stage por líneas.
+- El aviso antes del pull necesita git 2.38 o superior; con uno más antiguo, Brew lo dice y sigue sin simular.
 - El push y el pull usan el remoto `origin` y las credenciales que ya tenga tu git.
 - Probado en Windows; no verificado en macOS ni Linux.
 
