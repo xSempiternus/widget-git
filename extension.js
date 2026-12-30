@@ -711,7 +711,7 @@ async function runMain(kind, projectName, repoNames) {
   post({ type: 'busy' });
   post({ type: 'log', level: 'hdr', text: `== ${kind === 'check' ? 'CHECK' : 'PULL'} :: ${proj.name} ==` });
 
-  let pending = 0, conflicts = 0, clashes = 0;
+  let pending = 0, conflicts = 0, clashes = 0, skipped = 0;
   const mascotSays = [];   // avisos de la mascota: se muestran al final para que no se pierdan
   let oldGitNoted = false;
   // Linea del log con la simulacion del pull (lib/prevision.js); devuelve si choca.
@@ -791,6 +791,21 @@ async function runMain(kind, projectName, repoNames) {
         const su = await git(repo.path, ['branch', `--set-upstream-to=origin/${branch}`]);
         if (su.code === 0) { hasUp = true; post({ type: 'log', level: 'dim', text: `${tag}: enlazada a origin/${branch}` }); }
       }
+      // Antes de traer nada: simula el pull y, si choca, pregunta.
+      if ((await git(repo.path, ['fetch', '--quiet', 'origin'])).code === 0) {
+        const pred = await predictPull(git, repo.path, hasUp ? '@{u}' : `origin/${branch}`);
+        if (logPreview(tag, pred)) {
+          const go = await vscode.window.showWarningMessage(
+            `Brew: lo nuevo de ${repo.name} va a chocar con tu trabajo`,
+            { modal: true, detail: previewMessage(repo.name, pred).replace(/^\u2615 [^:]+: /, '') },
+            'Pull igual', 'Saltar este repo');
+          if (go !== 'Pull igual') {
+            post({ type: 'log', level: 'warn', text: `${tag}: lo salto, no traje nada (decidiste esperar)` });
+            skipped++;
+            continue;
+          }
+        }
+      }
       const before = (await git(repo.path, ['rev-parse', 'HEAD'])).out;
       const nDirty = dirty.out ? dirty.out.split('\n').filter(Boolean).length : 0;
       if (nDirty) post({ type: 'log', level: 'dim', text: `${tag}: guardo tus ${nDirty} cambio(s) a medio hacer (stash)...` });
@@ -833,7 +848,7 @@ async function runMain(kind, projectName, repoNames) {
   post({ type: 'log', level: 'hdr', text: opCancelled ? '>> Operacion cancelada'
     : kind === 'check'
     ? (pending > 0 ? `>> ${pending} commit(s) pendientes de pull${clashes ? ` (${clashes} repo(s) chocarian con tu trabajo)` : ''}` : '>> Todo al dia')
-    : (conflicts > 0 ? `>> ${conflicts} repo(s) con conflicto` : '>> Pull completo') });
+    : (conflicts > 0 ? `>> ${conflicts} repo(s) con conflicto` : skipped > 0 ? `>> Pull completo, ${skipped} repo(s) saltado(s)` : '>> Pull completo') });
   mascotSays.forEach(text => post({ type: 'mascot', state: 'oops', text }));
   post({ type: 'done' });
   await sendStatus(projectName);
