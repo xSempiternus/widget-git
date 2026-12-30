@@ -5,6 +5,7 @@ const path = require('path');
 const os = require('os');
 const { htmlEsc, veilFor, baseName, topDir, briefList, cap, isTest, isDoc, isStyle, isConfig, assistantHint, commitType, assembleDiff, splitDiffFiles, detectLang, pickChatModel, normalizeCommitMessage, groupRepos } = require('./lib/logic');
 const { pullWithStash, stashLabel, stashConflictMessage } = require('./lib/stashpull');
+const { predictPull, previewMessage, previewLog, hasClash } = require('./lib/prevision');
 const { parseLog, agregarActividad, desdeMapa, hoyLocal } = require('./lib/actividad');
 
 const BREW_SCHEME = 'brew-git';   // esquema virtual para mostrar la version en HEAD dentro del diff
@@ -710,15 +711,28 @@ async function runMain(kind, projectName, repoNames) {
   post({ type: 'busy' });
   post({ type: 'log', level: 'hdr', text: `== ${kind === 'check' ? 'CHECK' : 'PULL'} :: ${proj.name} ==` });
 
-  let pending = 0, conflicts = 0;
+  let pending = 0, conflicts = 0, clashes = 0, skipped = 0;
   const mascotSays = [];   // avisos de la mascota: se muestran al final para que no se pierdan
+  let oldGitNoted = false;
+  // Linea del log con la simulacion del pull (lib/prevision.js); devuelve si choca.
+  const logPreview = (tag, pred) => {
+    if (pred.reason === 'sin-soporte') { if (oldGitNoted) return false; oldGitNoted = true; }
+    const text = previewLog(pred);
+    if (text) post({ type: 'log', level: hasClash(pred) ? 'warn' : pred.checked ? 'ok' : 'dim', text: `${tag}: ${text}` });
+    return hasClash(pred);
+  };
   for (const repo of repos) {
     if (opCancelled) break;
     const branch = (await git(repo.path, ['rev-parse', '--abbrev-ref', 'HEAD'])).out || '?';
     const tag = `${repo.name} (${branch})`;
     const dirty = await git(repo.path, ['status', '--porcelain']);
-    // Check solo compara; Pull guarda los cambios a medio hacer, trae lo nuevo y los devuelve.
-    if (dirty.out && kind === 'check') { post({ type: 'log', level: 'warn', text: `${tag}: cambios sin commitear -> sin acciones` }); continue; }
+    // Check solo compara (el fetch no toca tus archivos), asi que tambien revisa los repos con
+    // cambios a medio hacer: es justo ahi donde importa saber si lo nuevo va a chocar.
+    // Pull los guarda en el stash, trae lo nuevo y los devuelve.
+    if (dirty.out && kind === 'check') {
+      const n = dirty.out.split('\n').filter(Boolean).length;
+      post({ type: 'log', level: 'dim', text: `${tag}: ${n} cambio(s) sin commitear -> los incluyo en la simulaci\u00f3n` });
+    }
     const main = await defaultBranch(repo.path);
 
     if (kind === 'check') {
@@ -740,6 +754,12 @@ async function runMain(kind, projectName, repoNames) {
         post({ type: 'log', level: 'warn', text: `${tag}: ${behind} commit(s) nuevo(s) en ${refName}` });
         (await git(repo.path, ['log', `HEAD..${ref}`, '--oneline', '-10'])).out.split('\n').filter(Boolean)
           .forEach(l => post({ type: 'log', level: 'dim', text: '   ' + l }));
+        // Simula el pull sin tocar nada, solo contra lo que Pull traeria de verdad (tu rama
+        // en el remoto), no contra main: Pull no integra main.
+        if (ref !== `origin/${main}` || branch === main) {
+          const pred = await predictPull(git, repo.path, ref);
+          if (logPreview(tag, pred)) { clashes++; mascotSays.push(previewMessage(repo.name, pred)); }
+        }
       }
       // aviso extra si main tambien avanzo y no estas en main
       if (branch !== main) {
@@ -770,6 +790,21 @@ async function runMain(kind, projectName, repoNames) {
       if (!hasUp && originHas) {
         const su = await git(repo.path, ['branch', `--set-upstream-to=origin/${branch}`]);
         if (su.code === 0) { hasUp = true; post({ type: 'log', level: 'dim', text: `${tag}: enlazada a origin/${branch}` }); }
+      }
+      // Antes de traer nada: simula el pull y, si choca, pregunta.
+      if ((await git(repo.path, ['fetch', '--quiet', 'origin'])).code === 0) {
+        const pred = await predictPull(git, repo.path, hasUp ? '@{u}' : `origin/${branch}`);
+        if (logPreview(tag, pred)) {
+          const go = await vscode.window.showWarningMessage(
+            `Brew: lo nuevo de ${repo.name} va a chocar con tu trabajo`,
+            { modal: true, detail: previewMessage(repo.name, pred).replace(/^\u2615 [^:]+: /, '') },
+            'Pull igual', 'Saltar este repo');
+          if (go !== 'Pull igual') {
+            post({ type: 'log', level: 'warn', text: `${tag}: lo salto, no traje nada (decidiste esperar)` });
+            skipped++;
+            continue;
+          }
+        }
       }
       const before = (await git(repo.path, ['rev-parse', 'HEAD'])).out;
       const nDirty = dirty.out ? dirty.out.split('\n').filter(Boolean).length : 0;
@@ -812,8 +847,8 @@ async function runMain(kind, projectName, repoNames) {
   if (opCancelled) cleanupLocks(repos);
   post({ type: 'log', level: 'hdr', text: opCancelled ? '>> Operacion cancelada'
     : kind === 'check'
-    ? (pending > 0 ? `>> ${pending} commit(s) pendientes de pull` : '>> Todo al dia')
-    : (conflicts > 0 ? `>> ${conflicts} repo(s) con conflicto` : '>> Pull completo') });
+    ? (pending > 0 ? `>> ${pending} commit(s) pendientes de pull${clashes ? ` (${clashes} repo(s) chocarian con tu trabajo)` : ''}` : '>> Todo al dia')
+    : (conflicts > 0 ? `>> ${conflicts} repo(s) con conflicto` : skipped > 0 ? `>> Pull completo, ${skipped} repo(s) saltado(s)` : '>> Pull completo') });
   mascotSays.forEach(text => post({ type: 'mascot', state: 'oops', text }));
   post({ type: 'done' });
   await sendStatus(projectName);
